@@ -1,0 +1,8 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="PlaywrightTestSuite" verbose="2">
+    <test name="ExcelDrivenTests">
+        <classes>
+            <class name="testplayright.TestCaseRunner"/>
+        </classes>
+    </test>
+</suite>

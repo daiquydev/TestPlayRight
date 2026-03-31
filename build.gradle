@@ -1,0 +1,58 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+group = 'testplayright'
+version = '1.0.0'
+sourceCompatibility = '17'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // Playwright
+    implementation 'com.microsoft.playwright:playwright:1.49.0'
+
+    // Apache POI for Excel
+    implementation 'org.apache.poi:poi:5.2.5'
+    implementation 'org.apache.poi:poi-ooxml:5.2.5'
+
+    // TestNG
+    testImplementation 'org.testng:testng:7.9.0'
+
+    // Logging
+    implementation 'org.slf4j:slf4j-simple:2.0.9'
+
+    // JDBC Drivers for Database Validation
+    implementation 'mysql:mysql-connector-java:8.0.33'
+    implementation 'org.postgresql:postgresql:42.7.3'
+    implementation 'com.microsoft.sqlserver:mssql-jdbc:12.4.2.jre11'
+    // Oracle: uncomment below if testing Oracle DBs (large JAR ~8MB)
+    // implementation 'com.oracle.database.jdbc:ojdbc11:23.3.0.23.09'
+}
+
+application {
+    mainClass = 'testplayright.Main'
+}
+
+test {
+    useTestNG() {
+        suites 'testng.xml'
+    }
+    testLogging {
+        events 'passed', 'failed', 'skipped'
+        showStandardStreams = true
+    }
+}
+
+tasks.withType(JavaCompile) {
+    options.encoding = 'UTF-8'
+}
+
+jar {
+    manifest {
+        attributes 'Main-Class': 'testplayright.Main'
+    }
+}
