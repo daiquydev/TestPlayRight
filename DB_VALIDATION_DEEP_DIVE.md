@@ -967,3 +967,586 @@ Ví dụ chạy TC2 (INSERT tiếng Việt, moderator):
 | **6. DBPreClean** | `DELETE WHERE` trước UI test nếu `DBPreClean=YES` | INSERT test idempotent — chạy lại nhiều lần không lỗi |
 | **7. MySQL compat** | `DATETIME DEFAULT NULL` thay vì `TIMESTAMP ON UPDATE` | Free MySQL 5.x không hỗ trợ 2 timestamp auto-columns |
 | **8. Server update** | `SET updated_at=NOW()` trong UPDATE route | Phải cập nhật thủ công vì DB không auto-update |
+
+---
+
+## PHẦN 11: BẢN ĐỒ FILE → DÒNG CODE (File Reference Map)
+
+> Dùng để truy cập nhanh từng phương thức trong source.
+
+### `DatabaseConnector.java` — [`src/main/java/testplayright/db/DatabaseConnector.java`](file:///c:/TestPlayRight/src/main/java/testplayright/db/DatabaseConnector.java)
+
+| Phương thức | Dòng | Mô tả |
+|-------------|------|-------|
+| `preClean()` | [L30–L50](file:///c:/TestPlayRight/src/main/java/testplayright/db/DatabaseConnector.java#L30-L50) | DELETE rows trước INSERT test |
+| `snapshotMaxId()` | [L56–L72](file:///c:/TestPlayRight/src/main/java/testplayright/db/DatabaseConnector.java#L56-L72) | Lấy MAX(id) trước khi click |
+| `validate()` | [L81–L143](file:///c:/TestPlayRight/src/main/java/testplayright/db/DatabaseConnector.java#L81-L143) | Chạy query + so sánh ASSERT |
+| `buildQuery()` | [L149–L203](file:///c:/TestPlayRight/src/main/java/testplayright/db/DatabaseConnector.java#L149-L203) | Build SQL theo DBAction |
+| `buildPreparedStatement()` | [L205–L216](file:///c:/TestPlayRight/src/main/java/testplayright/db/DatabaseConnector.java#L205-L216) | Bind WHERE params vào PS |
+| `nowMinusSeconds()` | [L225–L238](file:///c:/TestPlayRight/src/main/java/testplayright/db/DatabaseConnector.java#L225-L238) | Cú pháp time theo DBType |
+| `limitOne()` | [L243–L249](file:///c:/TestPlayRight/src/main/java/testplayright/db/DatabaseConnector.java#L243-L249) | LIMIT 1 / TOP(1) / ROWNUM |
+| `connect()` | [L255–L259](file:///c:/TestPlayRight/src/main/java/testplayright/db/DatabaseConnector.java#L255-L259) | Tạo JDBC Connection |
+| `buildJdbcUrl()` | [L261–L283](file:///c:/TestPlayRight/src/main/java/testplayright/db/DatabaseConnector.java#L261-L283) | Build JDBC URL theo DBType |
+
+### `ExcelReader.java` — [`src/main/java/testplayright/excel/ExcelReader.java`](file:///c:/TestPlayRight/src/main/java/testplayright/excel/ExcelReader.java)
+
+| Phương thức | Dòng | Mô tả |
+|-------------|------|-------|
+| `read()` → build colMap | [L37–L48](file:///c:/TestPlayRight/src/main/java/testplayright/excel/ExcelReader.java#L37-L48) | Scan header → Map name→index |
+| `read()` → parse steps | [L63–L65](file:///c:/TestPlayRight/src/main/java/testplayright/excel/ExcelReader.java#L63-L65) | Đọc Step columns |
+| `read()` → parse DBConfig | [L77–L95](file:///c:/TestPlayRight/src/main/java/testplayright/excel/ExcelReader.java#L77-L95) | Parse DBType, URL, user, pass... |
+| `read()` → parse WHERE | [L97–L103](file:///c:/TestPlayRight/src/main/java/testplayright/excel/ExcelReader.java#L97-L103) | Parse WhereCol1-10 |
+| `read()` → parse ASSERT | [L105–L110](file:///c:/TestPlayRight/src/main/java/testplayright/excel/ExcelReader.java#L105-L110) | Parse AssertCol1-10 |
+| `read()` → parse PreClean | [L112–L118](file:///c:/TestPlayRight/src/main/java/testplayright/excel/ExcelReader.java#L112-L118) | Parse DBPreClean YES/TRUE/1 |
+| `getCell()` | [L133–L137](file:///c:/TestPlayRight/src/main/java/testplayright/excel/ExcelReader.java#L133-L137) | Helper đọc cell by header name |
+| `parseDBType()` | [L139–L152](file:///c:/TestPlayRight/src/main/java/testplayright/excel/ExcelReader.java#L139-L152) | "MySQL"→enum, "Postgres"→enum |
+| `parseDBAction()` | [L154–L160](file:///c:/TestPlayRight/src/main/java/testplayright/excel/ExcelReader.java#L154-L160) | "INSERT"/"UPDATE"/"SELECT"→enum |
+| `findHeaderRow()` | [L162–L171](file:///c:/TestPlayRight/src/main/java/testplayright/excel/ExcelReader.java#L162-L171) | Scan tối đa 10 rows tìm "Website" |
+| `getCellString()` | [L173–L184](file:///c:/TestPlayRight/src/main/java/testplayright/excel/ExcelReader.java#L173-L184) | Đọc cell bất kể kiểu dữ liệu |
+
+### `ExcelWriter.java` — [`src/main/java/testplayright/excel/ExcelWriter.java`](file:///c:/TestPlayRight/src/main/java/testplayright/excel/ExcelWriter.java)
+
+| Phương thức | Dòng | Mô tả |
+|-------------|------|-------|
+| `writeResults()` → scan header | [L43–L49](file:///c:/TestPlayRight/src/main/java/testplayright/excel/ExcelWriter.java#L43-L49) | Tìm cột actualKey/Value/Result/DBResult |
+| `writeResults()` → styles | [L52–L68](file:///c:/TestPlayRight/src/main/java/testplayright/excel/ExcelWriter.java#L52-L68) | PASS=green, FAIL=red, SKIP=grey |
+| `writeResults()` → UI result | [L84–L89](file:///c:/TestPlayRight/src/main/java/testplayright/excel/ExcelWriter.java#L84-L89) | Ghi Result + color |
+| `writeResults()` → DBResult | [L92–L100](file:///c:/TestPlayRight/src/main/java/testplayright/excel/ExcelWriter.java#L92-L100) | Ghi DBResult + color |
+
+### `PlaywrightExecutor.java` — [`src/main/java/testplayright/executor/PlaywrightExecutor.java`](file:///c:/TestPlayRight/src/main/java/testplayright/executor/PlaywrightExecutor.java)
+
+| Phương thức | Dòng | Mô tả |
+|-------------|------|-------|
+| `execute()` → preClean | [L52–L56](file:///c:/TestPlayRight/src/main/java/testplayright/executor/PlaywrightExecutor.java#L52-L56) | Bước 0: DELETE trước INSERT |
+| `execute()` → navigate | [L58–L61](file:///c:/TestPlayRight/src/main/java/testplayright/executor/PlaywrightExecutor.java#L58-L61) | Bước 1: mở URL |
+| `execute()` → steps loop | [L63–L108](file:///c:/TestPlayRight/src/main/java/testplayright/executor/PlaywrightExecutor.java#L63-L108) | Bước 2: duyệt steps |
+| `execute()` → snapshot in ACTION | [L98–L104](file:///c:/TestPlayRight/src/main/java/testplayright/executor/PlaywrightExecutor.java#L98-L104) | Snapshot MAX(id) trước click |
+| `execute()` → UI validate | [L116–L127](file:///c:/TestPlayRight/src/main/java/testplayright/executor/PlaywrightExecutor.java#L116-L127) | Bước 4: check URL/message |
+| `execute()` → DB validate | [L131–L140](file:///c:/TestPlayRight/src/main/java/testplayright/executor/PlaywrightExecutor.java#L131-L140) | Bước 6: DB validation |
+| `resolveLocator()` | [L152–L164](file:///c:/TestPlayRight/src/main/java/testplayright/executor/PlaywrightExecutor.java#L152-L164) | id/name/xpath/css → Locator |
+| `isSubmitAction()` | [L170–L174](file:///c:/TestPlayRight/src/main/java/testplayright/executor/PlaywrightExecutor.java#L170-L174) | Detect click/submit/press |
+| `executeAction()` | [L179–L238](file:///c:/TestPlayRight/src/main/java/testplayright/executor/PlaywrightExecutor.java#L179-L238) | click/dblclick/clear/hover/wait/select |
+| `validateExpectation()` | [L243–L312](file:///c:/TestPlayRight/src/main/java/testplayright/executor/PlaywrightExecutor.java#L243-L312) | url/message/title/locator compare |
+| `waitForUrl()` | [L318–L327](file:///c:/TestPlayRight/src/main/java/testplayright/executor/PlaywrightExecutor.java#L318-L327) | Chờ URL match (handle redirect) |
+| `waitForText()` | [L333–L355](file:///c:/TestPlayRight/src/main/java/testplayright/executor/PlaywrightExecutor.java#L333-L355) | Tìm text trên trang, fallback body |
+| `takeScreenshot()` | [L360–L371](file:///c:/TestPlayRight/src/main/java/testplayright/executor/PlaywrightExecutor.java#L360-L371) | Chụp ảnh khi FAIL |
+
+### `TestCaseRunner.java` — [`src/test/java/testplayright/TestCaseRunner.java`](file:///c:/TestPlayRight/src/test/java/testplayright/TestCaseRunner.java)
+
+| Phương thức | Dòng | Mô tả |
+|-------------|------|-------|
+| `setup()` `@BeforeSuite` | [L26–L39](file:///c:/TestPlayRight/src/test/java/testplayright/TestCaseRunner.java#L26-L39) | Tạo executor, đọc `-Dheaded` |
+| `loadTestCases()` `@DataProvider` | [L41–L59](file:///c:/TestPlayRight/src/test/java/testplayright/TestCaseRunner.java#L41-L59) | ExcelReader.read() → Object\[\]\[\] |
+| `runTestCase()` `@Test` | [L61–L81](file:///c:/TestPlayRight/src/test/java/testplayright/TestCaseRunner.java#L61-L81) | executor.execute() → Assert.assertEquals |
+| `teardown()` `@AfterSuite` | [L83–L98](file:///c:/TestPlayRight/src/test/java/testplayright/TestCaseRunner.java#L83-L98) | ExcelWriter.writeResults() |
+
+---
+
+## PHẦN 12: CÁC PHẦN CODE CÒN THIẾU (BỔSUNG TỪ WALKTHROUGH)
+
+### 12.1. TestCaseRunner.java — Toàn bộ code
+
+**Tư duy**: TestNG là test framework. `@DataProvider` biến mỗi Excel row thành 1 test case độc lập. `@BeforeSuite` / `@AfterSuite` quản lý lifecycle setup và ghi kết quả.
+
+> 📄 File: [`src/test/java/testplayright/TestCaseRunner.java`](file:///c:/TestPlayRight/src/test/java/testplayright/TestCaseRunner.java) — L1–L100
+
+```java
+public class TestCaseRunner {
+
+    private static final String EXCEL_PATH = "TestCase.xlsx";
+    private static List<TestCaseRow> allTestCases;
+    private static PlaywrightExecutor executor;
+
+    // ── @BeforeSuite: chạy 1 lần trước tất cả test ──────────────────
+    // L26–L39
+    @BeforeSuite
+    public void setup() {
+        String screenshotDir = System.getProperty("user.dir") + File.separator + "screenshots";
+        new File(screenshotDir).mkdirs();
+
+        // -Dheaded=true → show browser; mặc định headless
+        boolean headless = !"true".equals(System.getProperty("headed"));
+        executor = new PlaywrightExecutor(headless, screenshotDir);
+        System.out.println("[TestNG] Headless: " + headless);
+    }
+
+    // ── @DataProvider: đọc Excel → cấp data cho @Test ───────────────
+    // L41–L59
+    @DataProvider(name = "excelTestCases")
+    public Object[][] loadTestCases() throws Exception {
+        String path = System.getProperty("user.dir") + File.separator + EXCEL_PATH;
+        allTestCases = ExcelReader.read(path);  // parse toàn bộ Excel
+        Object[][] data = new Object[allTestCases.size()][1];
+        for (int i = 0; i < allTestCases.size(); i++) {
+            data[i][0] = allTestCases.get(i);  // mỗi row = 1 TestNG test
+        }
+        return data;
+    }
+
+    // ── @Test: chạy 1 test case ──────────────────────────────────────
+    // L61–L81
+    @Test(dataProvider = "excelTestCases")
+    public void runTestCase(TestCaseRow testCase) {
+        executor.execute(testCase);  // Playwright + DB validation
+
+        // testCase.getResult() = "PASS" hoặc "FAIL" (do Executor tính)
+        // Assert → nếu FAIL thì TestNG mark test này là FAILED
+        Assert.assertEquals(
+            testCase.getResult(), "PASS",
+            String.format("Row %d | ExpectKey=%s | ExpectValue=%s | ActualValue=%s",
+                testCase.getRowIndex() + 1,
+                testCase.getExpectKey(), testCase.getExpectValue(),
+                testCase.getActualValue())
+        );
+        // ⚠️ Lưu ý: chỉ UI result quyết định TestNG PASS/FAIL
+        // DBResult được ghi vào Excel nhưng không throw AssertionError
+    }
+
+    // ── @AfterSuite: ghi kết quả vào Excel ──────────────────────────
+    // L83–L98
+    @AfterSuite
+    public void teardown() {
+        if (allTestCases != null && !allTestCases.isEmpty()) {
+            String path = System.getProperty("user.dir") + File.separator + EXCEL_PATH;
+            String outputPath = ExcelWriter.writeResults(path, allTestCases);
+            // Tạo file mới: TestCase_Result_20260401_001234.xlsx
+            System.out.println("[TestNG] Results saved: " + outputPath);
+        }
+    }
+}
+```
+
+---
+
+### 12.2. ExcelReader — Các helper quan trọng
+
+> 📄 File: [`src/main/java/testplayright/excel/ExcelReader.java`](file:///c:/TestPlayRight/src/main/java/testplayright/excel/ExcelReader.java)
+
+**`findHeaderRow()`** — L162–L171: Scan tìm row có cell "Website" (không hardcode row 0):
+```java
+private static Row findHeaderRow(Sheet sheet) {
+    // Scan tối đa 10 rows đầu (cho phép có title row phía trên)
+    for (int r = 0; r <= Math.min(sheet.getLastRowNum(), 10); r++) {
+        Row row = sheet.getRow(r);
+        if (row == null) continue;
+        for (int c = row.getFirstCellNum(); c < row.getLastCellNum(); c++) {
+            if (getCellString(row.getCell(c)).trim().equalsIgnoreCase("Website"))
+                return row;  // found!
+        }
+    }
+    return null;  // không tìm thấy → IOException được throw ở caller
+}
+```
+
+**`getCellString()`** — L173–L184: Đọc cell bất kể kiểu dữ liệu POI:
+```java
+private static String getCellString(Cell cell) {
+    if (cell == null) return "";
+    switch (cell.getCellType()) {
+        case STRING:  return cell.getStringCellValue();
+        case NUMERIC:
+            // Numeric có thể là số nguyên (id) hoặc số thực
+            return String.valueOf((long) cell.getNumericCellValue());
+        case BOOLEAN: return String.valueOf(cell.getBooleanCellValue());
+        case FORMULA:
+            try { return cell.getStringCellValue(); }
+            catch (Exception e) { return String.valueOf(cell.getNumericCellValue()); }
+        default: return "";
+    }
+}
+```
+
+**`parseDBAction()`** — L154–L160: Default là INSERT:
+```java
+private static DBAction parseDBAction(String s) {
+    switch (s.trim().toUpperCase()) {
+        case "UPDATE": return DBAction.UPDATE;
+        case "SELECT": return DBAction.SELECT;
+        default:       return DBAction.INSERT;  // INSERT là default
+        // (cả khi ô rỗng hoặc nhập sai)
+    }
+}
+```
+
+---
+
+### 12.3. DatabaseConnector — Các helper còn thiếu
+
+> 📄 File: [`src/main/java/testplayright/db/DatabaseConnector.java`](file:///c:/TestPlayRight/src/main/java/testplayright/db/DatabaseConnector.java)
+
+**`buildPreparedStatement()`** — L205–L216: Bind WHERE values vào PreparedStatement:
+```java
+// L205–L216
+private static PreparedStatement buildPreparedStatement(Connection conn,
+                                                        String sql,
+                                                        DBConfig config,
+                                                        DBCheck check,
+                                                        long snapshotId) throws SQLException {
+    PreparedStatement ps = conn.prepareStatement(sql);
+    int idx = 1;
+    // Bind WHERE params theo đúng thứ tự xuất hiện trong SQL
+    for (String[] w : check.getWhereClauses()) {
+        ps.setString(idx++, w[1]);
+        // Ví dụ: w = ["email", "insert.test@testplayright.com"]
+        // → ps.setString(1, "insert.test@testplayright.com")
+    }
+    // snapshotId đã được embed trực tiếp vào SQL string (không dùng ?)
+    return ps;
+}
+```
+
+**`limitOne()`** — L243–L249: Xử lý LIMIT theo cú pháp từng DB:
+```java
+// L243–L249
+private static String limitOne(DBType type) {
+    switch (type) {
+        case SQLSERVER:
+            return "";  // SQL Server: dùng TOP(1) trong SELECT — xử lý riêng nếu cần
+        case ORACLE:
+            return "";  // Oracle: dùng ROWNUM <= 1 trong WHERE — xử lý riêng nếu cần
+        default:
+            return " LIMIT 1";  // MySQL / PostgreSQL
+    }
+}
+```
+
+**`connect()`** — L255–L259: Tạo JDBC Connection từ DBConfig:
+```java
+// L255–L259
+private static Connection connect(DBConfig config) throws SQLException {
+    String url = buildJdbcUrl(config);
+    System.out.println("[DB] JDBC URL: " + url);
+    // DriverManager tự tìm driver phù hợp dựa trên prefix "jdbc:mysql://", "jdbc:postgresql://", v.v.
+    return DriverManager.getConnection(url, config.getDbUser(), config.getDbPass());
+}
+```
+
+---
+
+### 12.4. PlaywrightExecutor — Chi tiết các helper
+
+> 📄 File: [`src/main/java/testplayright/executor/PlaywrightExecutor.java`](file:///c:/TestPlayRight/src/main/java/testplayright/executor/PlaywrightExecutor.java)
+
+**`resolveLocator()`** — L152–L164: Chuyển strategy+value → Playwright Locator:
+```java
+// L152–L164
+private Locator resolveLocator(Page page, String strategy, String value) {
+    switch (strategy.toLowerCase()) {
+        case "id":    return page.locator("#" + value);          // id="name"  →  #name
+        case "name":  return page.locator("[name=\"" + value + "\"]");
+        case "type":  return page.locator("[type=\"" + value + "\"]");
+        case "class": return page.locator("." + value);
+        case "xpath": return page.locator("xpath=" + value);
+        case "css":   return page.locator(value);
+        default:
+            System.out.println("[Executor] Unknown strategy: " + strategy + ", using CSS");
+            return page.locator(value);
+    }
+}
+```
+
+**`executeAction()`** — L179–L238: Thực thi action step (click / select / wait / clear...):
+```java
+// L179–L238
+private void executeAction(Page page, Locator locator, ParsedStep step, int stepNum) {
+    switch (step.getAction()) {
+        case "click":
+            locator.click();
+            break;
+        case "doubleclick":
+            locator.dblclick();
+            break;
+        case "submit":
+            locator.click();          // Playwright không có submit() riêng
+            break;
+        case "clear":
+            locator.clear();
+            break;
+        case "hover":
+            locator.hover();
+            break;
+        case "wait":
+            long ms = Long.parseLong(step.getActionParam());
+            Thread.sleep(ms);         // step: wait=2000
+            break;
+        case "select":
+            locator.selectOption(step.getActionParam());
+            // step: select=admin → selectOption("admin")
+            break;
+        default:
+            System.out.println("[Step " + stepNum + "] Unknown action: " + step.getAction());
+    }
+}
+```
+
+**`validateExpectation()`** — L243–L312: So sánh URL, message, title hoặc element value:
+```java
+// L243–L312
+private void validateExpectation(Page page, TestCaseRow tc) {
+    String expectKey   = tc.getExpectKey();
+    String expectValue = stripQuotes(tc.getExpectValue());
+    tc.setActualKey(expectKey);
+
+    String actualValue = "";
+    switch (expectKey.toLowerCase()) {
+        case "url":
+            // Chờ URL khớp (handle redirect, ví dụ login → home)
+            actualValue = waitForUrl(page, expectValue);
+            // L318–L327
+            break;
+
+        case "message":
+            // Chờ text xuất hiện trên trang (toast, alert, paragraph...)
+            actualValue = waitForText(page, expectValue, 10000);
+            // L333–L355: exact match trước, fallback body.contains()
+            break;
+
+        case "title":
+            actualValue = page.title();
+            break;
+
+        default:
+            // Thử parse locator strategy (id="x", name="x"...)
+            // Nếu không phải locator → tìm text
+            break;
+    }
+
+    tc.setActualValue(actualValue.trim());
+    tc.setResult(expectValue.equals(actualValue.trim()) ? "PASS" : "FAIL");
+}
+```
+
+**`waitForText()`** — L333–L355: Tìm text với 2 strategy:
+```java
+// L333–L355
+private String waitForText(Page page, String expectedText, int timeoutMs) {
+    try {
+        // Strategy 1: exact text element (chính xác hơn, ưu tiên)
+        Locator textLocator = page.getByText(expectedText,
+            new Page.GetByTextOptions().setExact(true));
+        textLocator.waitFor(new Locator.WaitForOptions()
+                .setState(WaitForSelectorState.VISIBLE)
+                .setTimeout(timeoutMs));
+        String found = textLocator.first().textContent();
+        if (found != null) return found.trim();
+    } catch (Exception e) {
+        System.out.println("[Executor] waitForText timeout for: " + expectedText);
+    }
+    try {
+        // Strategy 2: fallback — kiểm tra body.textContent().contains()
+        String body = page.locator("body").textContent();
+        if (body != null && body.contains(expectedText)) return expectedText;
+    } catch (Exception ignored) {}
+    return "";  // không tìm thấy
+}
+```
+
+---
+
+## PHẦN 13: VÍ DỤ TEST CASE CHO TỪNG DB TYPE
+
+### 13.1. INSERT — MySQL (có unicode tiếng Việt)
+
+**Kịch bản**: Form `/create` điền name + email + role → POST to MySQL.
+
+| Cột | Giá trị | Ghi chú |
+|-----|---------|---------|
+| Website | `http://localhost:3000/create` | |
+| Step1 | `id="name"` | Locator |
+| Step2 | `Nguyễn Văn Test` | Input — field đang test |
+| Step3 | `id="email"` | |
+| Step4 | `viet.name@testplayright.com` | Dùng làm WHERE |
+| Step5 | `id="role"` | |
+| Step6 | `select=moderator` | |
+| Step7 | `id="btn-create"` | |
+| Step8 | `click` | Tool snapshot MAX(id) tại đây |
+| ExpectKey | `url` | |
+| ExpectValue | `http://localhost:3000/?success=1` | |
+| DBType | `MySQL` | |
+| DBURL | `sql12.freesqldatabase.com:3306` | |
+| DBUser | `sql12821853` | |
+| DBPass | `6jnaZr3usu` | |
+| DBName | `sql12821853` | |
+| DBTable | `test_users` | |
+| DBAction | `INSERT` | |
+| TimeWindow | `120` | |
+| **DBPreClean** | **YES** | Xóa email cũ → chạy lại được |
+| WhereCol1 | `email` | |
+| WhereVal1 | `viet.name@testplayright.com` | |
+| AssertCol1 | `name` | Field đang test |
+| AssertVal1 | `Nguyễn Văn Test` | |
+| AssertCol2 | `role` | |
+| AssertVal2 | `moderator` | |
+
+**SQL được build:**
+```sql
+SELECT name, role
+FROM test_users
+WHERE 1=1
+  AND email = ?                                    -- bind: 'viet.name@testplayright.com'
+  AND id > 5                                       -- snapshotId
+  AND created_at >= NOW() - INTERVAL 120 SECOND
+ORDER BY created_at DESC
+LIMIT 1
+```
+
+---
+
+### 13.2. UPDATE — PostgreSQL
+
+**Kịch bản**: Edit user có `id=5` trên app PostgreSQL, đổi name.
+
+| Cột | Giá trị |
+|-----|---------|
+| Website | `https://app.company.com/users/5/edit` |
+| Step1 | `id="name"` |
+| Step2 | `Tên Mới Đã Sửa` |
+| Step3 | `id="btn-save"` |
+| Step4 | `click` |
+| ExpectKey | `message` |
+| ExpectValue | `Cập nhật thành công` |
+| DBType | `PostgreSQL` |
+| DBURL | `db.company.com:5432` |
+| DBUser | `appuser` |
+| DBPass | `StrongPass123` |
+| DBName | `appdb` |
+| DBTable | `users` |
+| DBAction | `UPDATE` |
+| TimeWindow | `60` |
+| WhereCol1 | `id` |
+| WhereVal1 | `5` |
+| AssertCol1 | `name` |
+| AssertVal1 | `Tên Mới Đã Sửa` |
+
+**SQL được build (PostgreSQL):**
+```sql
+SELECT name
+FROM users
+WHERE 1=1
+  AND id = ?                                      -- bind: '5'
+  AND updated_at >= NOW() - INTERVAL '60 seconds'
+ORDER BY updated_at DESC
+LIMIT 1
+```
+
+---
+
+### 13.3. SELECT — SQL Server (kiểm tra session sau login)
+
+**Kịch bản**: Sau khi login, kiểm tra DB có tạo session record không.
+
+| Cột | Giá trị |
+|-----|---------|
+| DBType | `SQLServer` |
+| DBURL | `192.168.1.100:1433` |
+| DBUser | `sa` |
+| DBPass | `SqlPass@123` |
+| DBName | `AppDB` |
+| DBTable | `user_sessions` |
+| DBAction | `SELECT` |
+| WhereCol1 | `username` |
+| WhereVal1 | `admin123` |
+| AssertCol1 | `is_active` |
+| AssertVal1 | `1` |
+| AssertCol2 | `session_type` |
+| AssertVal2 | `WEB` |
+
+**SQL được build (SQL Server):**
+```sql
+SELECT is_active, session_type
+FROM user_sessions
+WHERE 1=1
+  AND username = ?                               -- bind: 'admin123'
+-- Không LIMIT (SELECT action), không time window
+```
+
+---
+
+## PHẦN 14: TROUBLESHOOTING
+
+> Từ kinh nghiệm thực tế khi build và test tính năng này.
+
+| Triệu chứng | Nguyên nhân | Cách fix |
+|-------------|-------------|---------|
+| `ERROR: No rows found` (INSERT) | TimeWindow quá nhỏ / DB host chậm | Tăng `TimeWindow` lên `120` |
+| `ERROR: No rows found` (INSERT) | Email đã tồn tại → INSERT bị UNIQUE error | Đặt `DBPreClean=YES` |
+| `ERROR: No rows found` (INSERT) | WHERE quá chặt → lọc sai record | Bỏ bớt WhereCol hoặc dùng email làm WHERE |
+| `ERROR: No rows found` (UPDATE) | Bảng không có `updated_at` | Set `TimeCol=modified_at` hoặc dùng `DBAction=SELECT` |
+| `ERROR: No rows found` (UPDATE) | WhereCol1 sai (id, email sai chính tả) | Verify data trong DB bằng DBeaver |
+| `COLUMN_NOT_FOUND` cho AssertCol | Tên cột sai (case-sensitive trên Postgres/Oracle) | Kiểm tra tên cột đúng chữ hoa/thường |
+| `DBResult=SKIP` | Cột `DBType` rỗng trong Excel | Điền `MySQL` (hoặc loại DB tương ứng) |
+| DB kết nối timeout | DBURL sai hoặc firewall block | Test kết nối bằng DBeaver/MySQL Workbench trước |
+| Tiếng Việt bị `???` trong DB | JDBC thiếu `useUnicode=true&characterEncoding=UTF-8` | Đã fix trong `buildJdbcUrl()` cho MySQL |
+| `Specified key was too long` khi tạo bảng | `VARCHAR(200) UNIQUE` với utf8mb4 = 800 bytes > 767 giới hạn | Dùng `VARCHAR(150)` (150×4=600 bytes) |
+| `ON UPDATE CURRENT_TIMESTAMP` lỗi | Free MySQL 5.x chỉ cho phép 1 TIMESTAMP auto-column | Dùng `DATETIME DEFAULT NULL`, server tự `SET updated_at=NOW()` |
+| `Snapshot = -1` | Bảng không có cột `id` | Dùng `DBAction=SELECT` hoặc thêm cột id vào bảng |
+
+---
+
+## PHẦN 15: TÓM TẮT LUỒNG CHẠY ĐẦY ĐỦ (UPDATED)
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│  gradlew test -Dheaded=true                                         │
+└──────────────────────────┬──────────────────────────────────────────┘
+                           │
+                    @BeforeSuite                     TestCaseRunner.java L26
+                    setup() → new PlaywrightExecutor(headless, screenshotDir)
+                           │
+                    @DataProvider                    TestCaseRunner.java L41
+                    ExcelReader.read("TestCase.xlsx")
+                    → build colMap từ header row      ExcelReader.java L37
+                    → parse mỗi row → TestCaseRow
+                      ├─ website, steps, expectKey/Value
+                      ├─ DBConfig (nếu DBType không rỗng)
+                      ├─ DBCheck (WHERE + ASSERT)
+                      └─ dbPreClean, snapshotId=-1
+                           │
+              ┌────────────┴──────────────────┐
+              │  @Test(dataProvider)          │   ← Mỗi row = 1 TestNG test
+              │  runTestCase(TestCaseRow tc)  │   TestCaseRunner.java L61
+              └────────────┬──────────────────┘
+                           │
+                    executor.execute(tc)             PlaywrightExecutor.java L39
+                           │
+              ╔════════════╧═══════════════════╗
+              ║  BƯỚC 0: DBPreClean?           ║   L52–L56
+              ║  → DELETE FROM table WHERE ... ║   DatabaseConnector.java L30
+              ╠════════════╤═══════════════════╣
+              ║  BƯỚC 1: navigate(website)     ║   L58–L61
+              ╠════════════╪═══════════════════╣
+              ║  BƯỚC 2: for each step:        ║   L63–L108
+              ║  ├─ LOCATOR → resolveLocator() ║   L152
+              ║  ├─ INPUT  → locator.fill()    ║
+              ║  └─ ACTION → executeAction()   ║   L179
+              ║      (INSERT only):            ║
+              ║      snapshotMaxId() trước     ║   L98–L104
+              ║      click()                   ║   DatabaseConnector.java L56
+              ╠════════════╪═══════════════════╣
+              ║  BƯỚC 3: waitNetworkIdle       ║   L110–L114
+              ╠════════════╪═══════════════════╣
+              ║  BƯỚC 4: validateExpectation() ║   L116–L127
+              ║  ├─ url   → waitForUrl()       ║   L318
+              ║  └─ message → waitForText()    ║   L333
+              ║  → tc.result = PASS / FAIL     ║
+              ╠════════════╪═══════════════════╣
+              ║  BƯỚC 5: FAIL? takeScreenshot  ║   L119–L122
+              ╠════════════╪═══════════════════╣
+              ║  BƯỚC 6: browser.close()       ║   L128
+              ╠════════════╪═══════════════════╣
+              ║  BƯỚC 7: DB validate()         ║   L131–L140
+              ║  → connect() → JDBC            ║   DatabaseConnector.java L255
+              ║  → buildQuery() → SQL          ║   L149
+              ║  → buildPreparedStatement()    ║   L205
+              ║  → rs.next() → compare ASSERT  ║   L113–L131
+              ║  → tc.dbResult = PASS/FAIL     ║
+              ╚════════════╧═══════════════════╝
+                           │
+              Assert.assertEquals(result, "PASS") TestCaseRunner.java L80
+                           │ (FAIL → TestNG marks test FAILED)
+                    @AfterSuite                      TestCaseRunner.java L83
+                    ExcelWriter.writeResults()
+                    → Ghi Result (màu) + DBResult   ExcelWriter.java L84, L92
+                    → Tạo TestCase_Result_*.xlsx
+```
+
